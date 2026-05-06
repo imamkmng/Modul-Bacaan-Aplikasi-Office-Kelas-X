@@ -7,10 +7,134 @@ import {
   Search, X
 } from 'lucide-react';
 
+const Hotspot = ({ top, left, title, description, color }: { top: string, left: string, title: string, description: string, color: 'blue' | 'green' | 'orange' }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const colorMap = {
+    blue: 'bg-blue-500',
+    green: 'bg-green-500',
+    orange: 'bg-orange-500',
+  };
+  const textColorMap = {
+    blue: 'text-blue-700',
+    green: 'text-green-700',
+    orange: 'text-orange-700',
+  };
+  
+  return (
+    <div className="absolute z-30 flex justify-center" style={{ top, left, transform: 'translate(-50%, -50%)' }}>
+       <button 
+         onClick={() => setIsOpen(!isOpen)}
+         onMouseEnter={() => setIsOpen(true)}
+         onMouseLeave={() => setIsOpen(false)}
+         className={`relative w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center font-bold text-sm ring-4 ring-white shadow-md cursor-pointer transition-transform hover:scale-110 ${colorMap[color]} text-white`}
+       >
+         <span className="absolute w-full h-full rounded-full animate-ping opacity-50 bg-inherit" />
+         <span className="relative z-10">+</span>
+       </button>
+       <AnimatePresence>
+         {isOpen && (
+           <motion.div 
+             initial={{ opacity: 0, scale: 0.9, y: 5 }}
+             animate={{ opacity: 1, scale: 1, y: 0 }}
+             exit={{ opacity: 0, scale: 0.9, y: 5 }}
+             className="absolute top-10 w-48 sm:w-56 bg-white p-3 sm:p-4 rounded-xl shadow-2xl border border-neutral-100 pointer-events-auto"
+             style={{ zIndex: 40 }}
+           >
+              <div className={`font-bold mb-1 ${textColorMap[color]} text-sm leading-tight`}>{title}</div>
+              <div className="text-xs text-neutral-600 leading-relaxed font-medium mt-1">{description}</div>
+              <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-l-8 border-r-8 border-b-8 border-transparent border-b-white"></div>
+           </motion.div>
+         )}
+       </AnimatePresence>
+    </div>
+  )
+};
+
+const TopicCard = ({ topic, activeChapter, index }: any) => {
+  const [showCase, setShowCase] = useState(false);
+  const TopicIcon = topic.icon;
+  const gradientToColor = 
+    activeChapter.id === 'word' ? 'to-blue-50' : 
+    activeChapter.id === 'excel' ? 'to-green-50' : 
+    'to-orange-50';
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.1 }}
+      className="group relative bg-neutral-50 rounded-2xl p-6 md:p-8 hover:bg-white hover:shadow-lg transition-all duration-300 border border-neutral-100"
+    >
+      <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-transparent ${gradientToColor} opacity-0 group-hover:opacity-100 rounded-bl-full transition-opacity duration-500`} />
+      
+      <div className="flex items-start gap-5 relative z-10">
+        <div className={`p-3 rounded-xl bg-white shadow-sm shrink-0 ${activeChapter.textColor}`}>
+          <TopicIcon className="w-6 h-6" />
+        </div>
+        <div className="w-full">
+          <h3 className="text-xl font-bold text-neutral-900 mb-3 group-hover:text-neutral-800 transition-colors">
+            {topic.title}
+          </h3>
+          <p className="text-neutral-600 mb-4 leading-relaxed">
+            {topic.content}
+          </p>
+          
+          {topic.details && topic.details.length > 0 && (
+            <ul className="space-y-3 mb-4">
+              {topic.details.map((detail: string, idx: number) => (
+                <li key={idx} className="flex flex-col sm:flex-row sm:items-start gap-2 text-neutral-700">
+                  <ChevronRight className={`w-5 h-5 shrink-0 ${activeChapter.textColor} mt-0.5`} />
+                  <span className="leading-relaxed">{detail}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {topic.tip && (
+            <div className={`mt-5 p-4 rounded-xl ${activeChapter.lightColor} border ${activeChapter.borderColor}`}>
+              <p className={`text-sm font-medium ${activeChapter.textColor} flex gap-2 items-start`}>
+                <span className="text-xl">💡</span>
+                <span>{topic.tip}</span>
+              </p>
+            </div>
+          )}
+
+          {topic.contohKasus && (
+            <div className="mt-5 pt-5 border-t border-neutral-200/60">
+              <button 
+                onClick={() => setShowCase(!showCase)}
+                className={`flex items-center gap-1.5 text-sm font-bold ${activeChapter.textColor} hover:opacity-80 transition-opacity outline-none`}
+              >
+                <span>{showCase ? 'Tutup Contoh Kasus' : 'Lihat Contoh Kasus'}</span>
+                <ChevronRight className={`w-4 h-4 transition-transform ${showCase ? 'rotate-90' : ''}`} />
+              </button>
+              <AnimatePresence>
+                {showCase && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className={`mt-3 p-4 rounded-xl text-sm leading-relaxed ${activeChapter.lightColor} text-neutral-800 border ${activeChapter.borderColor} shadow-inner`}>
+                      <span className="font-bold mr-1 block sm:inline">Contoh Real KTI: </span> 
+                      {topic.contohKasus}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  )
+};
+
 const WordSimulation = () => {
   const [margins, setMargins] = useState({ top: 2, left: 2, bottom: 2, right: 2 });
   
-  const isCorrect = margins.top === 4 && margins.left === 4 && margins.bottom === 3 && margins.right === 3;
+  const isCorrect = margins.top === 3 && margins.left === 4 && margins.bottom === 3 && margins.right === 3;
 
   return (
     <div className="flex flex-col md:flex-row gap-8 items-center bg-blue-50/50 p-6 rounded-2xl border border-blue-100 mt-12 w-full max-w-4xl mx-auto shadow-sm">
@@ -18,7 +142,7 @@ const WordSimulation = () => {
         <h4 className="font-bold text-blue-900 text-xl flex items-center gap-2">
           <span>📏</span> Simulasi Margin Kertas
         </h4>
-        <p className="text-sm text-blue-700 mb-4">Geser untuk menemukan kombinasi standar Margin KTI (4-4-3-3)</p>
+        <p className="text-sm text-blue-700 mb-4">Geser untuk menemukan kombinasi standar Margin KTI (3-4-3-3)</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {['top', 'left', 'bottom', 'right'].map(dir => (
             <div key={dir} className="flex flex-col gap-2 bg-white p-3 rounded-xl border border-blue-100 shadow-sm">
@@ -50,23 +174,28 @@ const WordSimulation = () => {
               <div className="bg-green-200 p-2 rounded-lg text-lg">✅</div>
               <div>
                 <span className="block text-green-900">Mantap!</span>
-                <span className="font-medium">Margin 4-4-3-3 sudah sesuai dengan standar KTI!</span>
+                <span className="font-medium">Margin 3-4-3-3 sudah sesuai dengan standar KTI!</span>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
       
-      <div className="shrink-0 w-48 h-[270px] bg-white shadow-xl border border-neutral-200 relative overflow-hidden flex flex-col mx-auto rounded-sm mt-4 md:mt-0">
-        <div 
-          className="absolute top-0 bottom-0 left-0 transition-all duration-300 pointer-events-none" 
-          style={{ width: `${margins.left * 10}%`}}
-        >
-          <div className="w-full h-full bg-[url('https://transparenttextures.com/patterns/diagonal-stripes.png')] bg-repeat opacity-5 absolute" />
-          <div className="w-full h-full bg-blue-900/5 absolute border-r border-blue-900/10" />
-          <div className="text-[10px] text-blue-900/50 font-bold rotate-90 origin-left ml-4 mt-16 whitespace-nowrap">Area Penjilidan</div>
+      <div className="shrink-0 w-48 h-[270px] bg-white shadow-xl border border-neutral-200 relative flex flex-col mx-auto rounded-sm mt-4 md:mt-0">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-sm">
+          <div 
+            className="absolute top-0 bottom-0 left-0 transition-all duration-300" 
+            style={{ width: `${margins.left * 10}%`}}
+          >
+            <div className="w-full h-full bg-[url('https://transparenttextures.com/patterns/diagonal-stripes.png')] bg-repeat opacity-5 absolute" />
+            <div className="w-full h-full bg-blue-900/5 absolute border-r border-blue-900/10" />
+            <div className="text-[10px] text-blue-900/50 font-bold rotate-90 origin-left ml-4 mt-16 whitespace-nowrap">Area Penjilidan</div>
+          </div>
         </div>
         
+        <Hotspot top="50%" left="15%" color="blue" title="Area Penjilidan (4cm)" description="Sisi tepi ini perlu jarak ekstra. Saat dicetak, area ini akan terpakai untuk jilidan lakban/spiral." />
+        <Hotspot top="30%" left="50%" color="blue" title="Spasi 1.5 Baris" description="Ruang untuk memberi 'napas' pada mata pembaca saat menatap laporan setebal 50+ bab." />
+
         <div 
           className="bg-neutral-50 flex-1 border-2 border-blue-300 border-dashed transition-all duration-300 relative rounded flex flex-col justify-between p-2 overflow-hidden shadow-inner"
           style={{
@@ -149,9 +278,13 @@ const ExcelSimulation = () => {
         </div>
       </div>
       
-      <div className="flex-1 w-full bg-white rounded-xl border border-green-200 p-5 shadow-sm flex flex-col justify-end mt-4 md:mt-0 relative overflow-hidden">
+      <div className="flex-1 w-full bg-white rounded-xl border border-green-200 p-5 shadow-sm flex flex-col justify-end mt-4 md:mt-0 relative">
         <div className="absolute top-0 right-0 w-32 h-32 bg-green-50 rounded-bl-full opacity-50 pointer-events-none" />
-        <h4 className="font-bold text-center text-neutral-800 mb-6 bg-green-50 py-1.5 rounded-lg border border-green-100 z-10 w-fit mx-auto px-4">Grafik Nilai</h4>
+        
+        <Hotspot top="15%" left="80%" color="green" title="Judul Grafik" description="Judul yang sangat mendetail (mis. 'Distribusi Nilai Ekstrakurikuler Responden') untuk langsung dipahami penguji." />
+        <Hotspot top="55%" left="50%" color="green" title="Data Labels Konkrit" description="Angka label memastikan pembaca tidak perlu mengawang tinggi batang demi sebuah fakta empiris." />
+
+        <h4 className="font-bold text-center text-neutral-800 mb-6 bg-green-50 py-1.5 rounded-lg border border-green-100 z-10 w-fit mx-auto px-4 relative">Grafik Nilai</h4>
         <div className="flex-1 flex items-end justify-around gap-2 px-4 pt-10 pb-0 border-l-2 border-b-2 border-neutral-200 relative z-10">
           <div className="absolute top-0 left-0 w-full h-full flex flex-col justify-between pointer-events-none pb-4">
              {[100, 75, 50, 25, 0].map(v => (
@@ -234,10 +367,15 @@ const PptSimulation = () => {
         </div>
       </div>
       
-      <div className="flex-1 shrink-0 bg-white shadow-xl shadow-neutral-300/30 border border-neutral-200 aspect-[16/10] sm:aspect-video rounded-xl p-5 flex flex-col relative overflow-hidden mt-4 md:mt-0">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-bl-full opacity-50" />
+      <div className="flex-1 shrink-0 bg-white shadow-xl shadow-neutral-300/30 border border-neutral-200 aspect-[16/10] sm:aspect-video rounded-xl p-5 flex flex-col relative mt-4 md:mt-0">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-xl">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-bl-full opacity-50" />
+        </div>
         
-        <div className="flex items-center gap-3 mb-6 border-b-2 border-orange-100 pb-3 z-10">
+        <Hotspot top="15%" left="80%" color="orange" title="Kredibilitas Akademis" description="Setiap KTI atau materi ajar hendaknya menempelkan identitas instansi (seperti logo dsb)." />
+        <Hotspot top="60%" left="80%" color="orange" title="Metode Bullet Poin" description="Memudahkan penonton memindai informasi dengan cepat sambil fokus pada suara presenter." />
+
+        <div className="flex items-center gap-3 mb-6 border-b-2 border-orange-100 pb-3 z-10 relative">
            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center text-xl">✨</div>
            <h5 className="font-bold text-xl text-neutral-800">Judul Slide</h5>
         </div>
@@ -392,16 +530,17 @@ const CHAPTERS = [
     borderColor: 'border-blue-200',
     topics: [
       {
-        title: 'Standar Margin "4-4-3-3"',
+        title: 'Standar Margin "3-4-3-3"',
         icon: Minimize2,
         content: 'Margin adalah batas jarak antara tepi kertas dan teks. Margin ini diatur sedemikian rupa agar teks tidak tertutup saat dokumen dicetak dan dijilid pada sisi kiri.',
         details: [
-          'Top (Atas): 4 cm',
+          'Top (Atas): 3 cm',
           'Left (Kiri): 4 cm (Diberikan jarak lebih lebar untuk keperluan penjilidan)',
           'Bottom (Bawah): 3 cm',
           'Right (Kanan): 3 cm'
         ],
-        tip: 'Langkah pengaturan: Pilih menu Layout → Margins → Custom Margins.'
+        tip: 'Langkah pengaturan: Pilih menu Layout → Margins → Custom Margins.',
+        contohKasus: 'Bayangkan Anda mencetak Bab 1 KTI Anda dan dijilid lakban di sisi kiri. Jika menggunakan margin kiri standar 2cm, awal kata tiap baris akan ikut terjilid dan sulit dibaca. Margin 4cm menyelamatkan laporan Anda!'
       },
       {
         title: 'Standar Huruf & Spasi',
@@ -410,7 +549,8 @@ const CHAPTERS = [
         details: [
           'Jenis Huruf (Font): Gunakan huruf standar Times New Roman dengan ukuran 12 agar jelas dan resmi.',
           'Jarak Baris (Line Spacing): Gunakan spasi 1.5 baris supaya susunan kalimat tidak dipandang terlalu padat.'
-        ]
+        ],
+        contohKasus: 'Saat penguji KTI atau dosen membaca naskah 50 halaman penuh, font "serif" (memiliki lekuk/kaki) seperti Times New Roman dengan spasi 1.5 efektif mencegah kelelahan mata, membimbing retina membaca dari baris ke baris.'
       },
       {
         title: 'Pembuatan Daftar Isi Otomatis',
@@ -419,7 +559,8 @@ const CHAPTERS = [
         details: [
           'Gunakan format "Heading 1" untuk Judul Bab dan "Heading 2" untuk Sub-bab melalui menu Home → Styles.',
           'Selanjutnya, buka menu References → Table of Contents. Daftar isi Anda akan tersusun secara rapi dan otomatis.'
-        ]
+        ],
+        contohKasus: 'H-1 sebelum pengumpulan KTI, pembimbing meminta tambahan 3 paragraf baru. Jika tidak pakai fitur otomatis, seluruh halaman belakang Anda berantakan dan daftar isi harus diulang. Cukup klik "Update Table" untuk mengatasi mimpi buruk ini.'
       }
     ]
   },
@@ -439,7 +580,8 @@ const CHAPTERS = [
         content: 'Memaparkan data berupa angka dalam bentuk paragraf teks dapat membingungkan pembaca. Tabel berfungsi menyusun data secara terstruktur dan sistematis.',
         details: [
           'Tabel mengatur data ke dalam baris dan kolom. Keteraturan ini memudahkan proses pengolahan rumus dan visualisasi grafik.'
-        ]
+        ],
+        contohKasus: 'Daripada menuliskan paragraf "Dari 50 sampel yang diamati, 12 orang setuju hal A dan 8 orang sangat setuju...", lebih informatif bila dibuat Tabel Tabulasi Frekuensi, yang nantinya sangat mudah dikerjakan dengan rumus =COUNTIF().'
       },
       {
         title: 'Memilih Jenis Grafik (Chart)',
@@ -448,7 +590,8 @@ const CHAPTERS = [
         details: [
           'Pie Chart (Diagram Lingkaran): Sangat tepat digunakan untuk menunjukkan persentase atau porsi bagian dari keseluruhan data.',
           'Column/Bar Chart (Diagram Batang): Lebih sesuai digunakan untuk membandingkan jumlah antar kategori atau melihat tren peringkat.'
-        ]
+        ],
+        contohKasus: 'Di KTI, Anda mengukur sebaran asal daerah responden kuesioner Anda. Visualisasi "Diagram Lingkaran" akan seketika menyoroti demografi mana yang paling mendominasi porsi kue.'
       },
       {
         title: 'Elemen Data Labels & Judul Grafik',
@@ -457,7 +600,8 @@ const CHAPTERS = [
         details: [
           'Chart Title (Judul Grafik): Elemen wajib untuk menginformasikan konteks bahasan dari grafik tersebut.',
           'Data Labels: Menampilkan angka konkrit langsung di atas elemen grafik, sehingga audiens tidak perlu menerka dan memperkirakan nilainya.'
-        ]
+        ],
+        contohKasus: 'Saat Anda sidang KTI, guru penguji mungkin duduk 5 meter dari layar proyektor. Jika grafik Anda mencantumkan "Data Labels" (misalnya langsung tertulis "85%" di atas batangnya), mereka tidak perlu mengawang memproyeksikan batang ke sumbu Y.'
       },
       {
         title: 'Penggunaan Rumus Dasar',
@@ -466,7 +610,8 @@ const CHAPTERS = [
         details: [
           'SUM: Digunakan untuk menjumlahkan seluruh angka pada rentang sel yang dipilih (Contoh: =SUM(A1:A10))',
           'AVERAGE: Digunakan untuk mendapatkan hasil nilai rata-rata dari rentang bilangan tersebut.'
-        ]
+        ],
+        contohKasus: 'Langkah hitung manual kalkulator memiliki tingkat kesalahan manusia (Human Error) tinggi. Bayangkan menghitung 120 survei siswa manual! Rumus Excel =AVERAGE mempercepat sekaligus memberikan validitas hitungan sempurna pada laporan akhir Anda.'
       }
     ]
   },
@@ -488,7 +633,8 @@ const CHAPTERS = [
           'Batasi isi slide menjadi poin-poin singkat, maksimal 6 baris poin (bullet points) dalam satu slide presentasi.',
           'Susun kalimat sesingkat mungkin, usahakan tidak melebihi 6 kata per baris agar nyaman dibaca.',
           'Intisarikan bacaan panjang dari dokumen materi menjadi gagasan utama yang padat.'
-        ]
+        ],
+        contohKasus: 'Tahukah Anda mengapa presentasi membosankan? Karena presenter "membaca" bukan "menjelaskan", dan audiens ikut membaca slide panjang itu. Aturan "6x6" memaksa Anda merangkum poin pembicaraan (mis. "Meningkatkan Daya Saing", bukan paragraf panjang).'
       },
       {
         title: 'Menautkan Grafik ke Slide',
@@ -498,7 +644,8 @@ const CHAPTERS = [
           'Metode Efektif: Salin (Copy) tabel/grafik dari dokumen Excel Anda, kemudian tempelkan (Paste) di PowerPoint dengan memilih opsi "Keep Source Formatting & Link Data".',
           'Melalui metode tertaut (link) ini, grafik di slide presentasi akan diperbarui secara real-time apabila Anda memperbarui datanya di Excel.'
         ],
-        tip: 'Pastikan kombinasi warna pada grafik memberikan kontras yang baik dengan warna latar (background) slide.'
+        tip: 'Pastikan kombinasi warna pada grafik memberikan kontras yang baik dengan warna latar (background) slide.',
+        contohKasus: 'Banyak siswa kehilangan nilai presentasi KTI ketika ada data kuesioner yang harus direvisi H-1 sidang. Jika disisipkan sebagai "Link Data", PPT otomatis menyesuaikan tinggi grafiknya tanpa harus mendesain ulang gambarnya dari Excel!'
       },
       {
         title: 'Informasi Slide Sampul',
@@ -508,7 +655,8 @@ const CHAPTERS = [
           'Judul KTI / Topik: Tuliskan menggunakan huruf berukuran cukup besar dan mudah terbaca.',
           'Identitas Kelompok Penyusun: Sertakan informasi ringkas mengenai anggota tim kelompok.',
           'Logo Instansi: Menambahkan nuansa profesional dan identitas akademik pada presentasi.'
-        ]
+        ],
+        contohKasus: 'Slide pertama Anda disorot proyektor bahkan 5 menit sebelum Anda berkata "Selamat pagi." Pastikan slide "Bumper" / sampul tersebut kokoh mencantumkan Logo Sekolah, Tahun Ajaran, dan Dosen Pembimbing untuk membangun respek sejak menit ke-nol.'
       }
     ]
   }
@@ -602,7 +750,7 @@ export default function App() {
               <span>Modul Literasi Digital Terpadu</span>
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-neutral-900 mb-6 focus:outline-none">
-              BUKU SAKU INFORMATIKA <span className="inline-block origin-bottom-right hover:rotate-12 transition-transform duration-300">🚀</span>
+              MODUL BACA INFORMATIKA <span className="inline-block origin-bottom-right hover:rotate-12 transition-transform duration-300">🚀</span>
             </h1>
             <p className="text-lg md:text-xl text-neutral-600 max-w-3xl mx-auto leading-relaxed mb-10">
               Panduan Penyusunan Karya Tulis Ilmiah (KTI) menggunakan perangkat lunak produktivitas. Temukan berbagai solusi praktis yang ditujukan bagi Kelompok Ahli di sini!
@@ -750,60 +898,9 @@ export default function App() {
                 </div>
 
                 <div className="grid lg:grid-cols-2 gap-8">
-                  {activeChapter.topics.map((topic, index) => {
-                    const TopicIcon = topic.icon;
-                    // Pre-calculate gradient based on activeChapter.id for Tailwind static extraction
-                    const gradientToColor = 
-                      activeChapter.id === 'word' ? 'to-blue-50' : 
-                      activeChapter.id === 'excel' ? 'to-green-50' : 
-                      'to-orange-50';
-
-                    return (
-                      <motion.div 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: index * 0.1 }}
-                        key={index} 
-                        className="group relative bg-neutral-50 rounded-2xl p-6 md:p-8 hover:bg-white hover:shadow-lg transition-all duration-300 border border-neutral-100"
-                      >
-                        <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-transparent ${gradientToColor} opacity-0 group-hover:opacity-100 rounded-bl-full transition-opacity duration-500`} />
-                        
-                        <div className="flex items-start gap-5 relative z-10">
-                          <div className={`p-3 rounded-xl bg-white shadow-sm shrink-0 ${activeChapter.textColor}`}>
-                            <TopicIcon className="w-6 h-6" />
-                          </div>
-                          <div>
-                            <h3 className="text-xl font-bold text-neutral-900 mb-3 group-hover:text-neutral-800 transition-colors">
-                              {topic.title}
-                            </h3>
-                            <p className="text-neutral-600 mb-4 leading-relaxed">
-                              {topic.content}
-                            </p>
-                            
-                            {topic.details && topic.details.length > 0 && (
-                              <ul className="space-y-3 mb-4">
-                                {topic.details.map((detail, idx) => (
-                                  <li key={idx} className="flex flex-col sm:flex-row sm:items-start gap-2 text-neutral-700">
-                                    <ChevronRight className={`w-5 h-5 shrink-0 ${activeChapter.textColor} mt-0.5`} />
-                                    <span className="leading-relaxed">{detail}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-
-                            {topic.tip && (
-                              <div className={`mt-5 p-4 rounded-xl ${activeChapter.lightColor} border ${activeChapter.borderColor}`}>
-                                <p className={`text-sm font-medium ${activeChapter.textColor} flex gap-2 items-start`}>
-                                  <span className="text-xl">💡</span>
-                                  <span>{topic.tip}</span>
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )
-                  })}
+                  {activeChapter.topics.map((topic, index) => (
+                    <TopicCard key={index} topic={topic} activeChapter={activeChapter} index={index} />
+                  ))}
                 </div>
                 
                 <motion.div
